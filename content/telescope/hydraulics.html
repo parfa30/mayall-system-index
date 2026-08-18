@@ -1,0 +1,21 @@
+<p>
+  The hydraulic system floats the Mayall telescope structure on a film of high-pressure oil,
+  enabling the HA axis to move with very low friction. The hydrostatic bearings must be
+  pressurized before the servo system can drive the telescope.
+</p>
+<p>
+  The Main PLC monitors hydraulic pressure. If pressure is lost, the e-stop system cuts drive
+  power to the telescope to prevent the bearing surfaces from running dry.
+</p>
+
+<h3>Hardware</h3>
+<ul>
+  <li><strong>2× hydraulic pumps</strong> — Located on the P floor with their associated controls</li>
+  <li><strong>North and south journals</strong> — The two hydrostatic bearing pads that support the horseshoe</li>
+  <li><strong>Cooling</strong> — Floor coil glycol circuit on the V floor and in the hammerhead cools the hydraulic oil</li>
+</ul>
+
+<h3>Software</h3>
+<ul>
+  <li>Tcl/Tk scripts on <code>acorn</code> — monitor hydraulic pressure and pump status via GWC</li>
+</ul>

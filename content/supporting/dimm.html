@@ -1,0 +1,16 @@
+<p>
+  The DIMM (Differential Image Motion Monitor) measures atmospheric seeing at the Mayall site.
+  It is located <strong>near the 2m telescope</strong> and monitored remotely by the 4m operator
+  through the mountain network and <code>mayall-db</code>.
+</p>
+
+<h3>Data path</h3>
+<p>
+  DIMM data flows through the mountain network to the SQL database. It is not directly
+  integrated into the DESI ICS but informs observing decisions.
+</p>
+
+<h3>Software</h3>
+<ul>
+  <li><strong><code>mayall-db</code></strong> — SQL database receiving DIMM seeing data from the mountain network</li>
+</ul>

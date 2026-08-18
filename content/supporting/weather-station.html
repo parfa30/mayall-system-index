@@ -1,0 +1,24 @@
+<p>
+  The weather station system monitors environmental conditions at multiple locations around the
+  Mayall and feeds data to <code>mayall-db</code> over TCP/IP for operator and ICS use.
+</p>
+
+<h3>Monitoring locations</h3>
+<ul>
+  <li><strong>Catwalk</strong> — Outside dome ambient conditions</li>
+  <li><strong>Dome sensors</strong> — Inside dome temperature and humidity</li>
+  <li><strong>Telescope</strong> — Sensors on or near the telescope structure</li>
+  <li><strong>Outside</strong> — General site weather (wind speed/direction, temperature, humidity, pressure)</li>
+</ul>
+
+<h3>Data path</h3>
+<p>
+  Weather station data communicates directly over TCP/IP to <code>mayall-db</code>.
+  It does not go through the GWC router. Data is logged to MySQL and accessible through the MED.
+</p>
+
+<h3>Software</h3>
+<ul>
+  <li><strong><code>mayall-db</code></strong> — MySQL database receiving weather data over TCP/IP</li>
+  <li>MED (Mayall Engineering Database) — stores and serves historical weather telemetry</li>
+</ul>

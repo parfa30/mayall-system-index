@@ -1,0 +1,38 @@
+<p>
+  The telescope drive system moves the Mayall in Hour Angle (HA) and Declination (Dec).
+  The HA axis rests on hydrostatic bearings, and the DEC axis has two drive motors connected to two gearboxes on the west side of the horseshoe. A slight current difference between the two motors prevents backlash. 
+</p>
+<p>
+The telscope drive system is controlled by the TCS (Telescope Control System), which consists of
+  the Mayall Pointing Kernel (MPK) and two National Instruments CompactRIO
+  modules: CRIO-P (position) and CRIO-V (velocity). Pointing accuracy is approximately
+  3.2″ RMS in RA and 2.8″ in Dec.
+</p>
+
+<h3>CRIO-P — position servo</h3>
+<p>
+  CRIO-P receives position and velocity demand from the MPK over a socket connection. It passes
+  the transformed velocity demand and PI coefficients to CRIO-V. CRIO-P is also responsible for
+  syncing the Baldwin BEI absolute encoder positions to the Heidenhain incremental encoders
+  when a <em>sync</em> command is issued from the MPK.
+</p>
+
+<h3>CRIO-V — velocity servo</h3>
+<p>
+  CRIO-V sends the necessary current to the drive motors and reads velocity back from the
+  tachometers to close the velocity loop. It is hardwired directly to the main PLC to receive
+  speed and drive commands from the console buttons and interlocks, allowing the PLC to stop
+  telescope motion in the event of a fault or e-stop.
+</p>
+
+
+<h3>Software</h3>
+<ul>
+  <li><strong>MPK</strong> (Mayall Pointing Kernel) — top-level pointing and trajectory generation</li>
+  <li><strong>Reflexes Type II</strong> (C++) — real-time servo kernel</li>
+  <li><strong>TPK</strong> (C++) — trajectory/pointing kernel wrapper</li>
+  <li><strong>TCSspk</strong> (C) — sidereal pointing kernel interface</li>
+  <li><strong>slalib</strong> (C) — spherical astronomy library</li>
+  <li><strong>TPOINT</strong> — pointing model software</li>
+  <li>Tcl/Tk scripting engine — high-level scripting and GWC interface within MPK</li>
+</ul>

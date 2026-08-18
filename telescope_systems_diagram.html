@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mayall / DESI systems map</title>
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --panel:#ffffff;
+    --ink:#1e2a26;
+    --sub:#5b6a63;
+    --line:#d8d3c6;
+    --mayall:#8a6d3b;
+    --desi:#2f6f5e;
+    --plc:#3a5a8c;
+    --mixed:#7a4a6a;
+    --none:#8a8a80;
+    --accent:#c96a3d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+  header{margin-bottom:18px;}
+  h1{
+    font-family:"IBM Plex Mono","Courier New",monospace;
+    font-size:20px;
+    font-weight:600;
+    letter-spacing:0.3px;
+    margin:0 0 4px;
+  }
+  .tagline{color:var(--sub);font-size:13px;margin:0 0 14px;}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:14px;
+    font-size:12px;color:var(--sub);
+    margin-bottom:14px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:10px 0;
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+  .controls{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  button{
+    font-family:inherit;font-size:12px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:6px 12px;
+    border-radius:3px;
+    cursor:pointer;
+  }
+  button:hover{border-color:var(--accent);color:var(--accent);}
+  input[type="text"]{
+    font-family:inherit;font-size:12px;
+    padding:6px 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    flex:1;min-width:160px;
+    background:var(--panel);
+    color:var(--ink);
+  }
+  .tree{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:6px 4px;
+  }
+  ul.node-list{
+    list-style:none;
+    margin:0;
+    padding-left:20px;
+  }
+  ul.node-list.root{padding-left:0;}
+  li.node{
+    position:relative;
+    margin:0;
+  }
+  li.node > .row{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    padding:6px 8px 6px 4px;
+    cursor:pointer;
+    border-radius:3px;
+  }
+  li.node > .row:hover{background:#efece2;}
+  .toggle{
+    width:14px;
+    flex-shrink:0;
+    text-align:center;
+    color:var(--sub);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    user-select:none;
+  }
+  .leaf .toggle{visibility:hidden;}
+  .label{
+    font-size:13.5px;
+    line-height:1.3;
+  }
+  .tag{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10px;
+    color:var(--sub);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:1px 5px;
+    white-space:nowrap;
+  }
+  .tag.mayall{color:var(--mayall);border-color:var(--mayall);}
+  .tag.desi{color:var(--desi);border-color:var(--desi);}
+  .tag.plc{color:var(--plc);border-color:var(--plc);}
+  .tag.mixed{color:var(--mixed);border-color:var(--mixed);}
+  .children{display:none;border-left:1px solid var(--line);margin-left:6px;}
+  li.node.open > .children{display:block;}
+  li.node.open > .row .toggle{color:var(--accent);}
+  .note{
+    font-size:12px;
+    color:var(--sub);
+    font-style:italic;
+    margin-left:6px;
+  }
+  mark{
+    background:#ffe1b8;
+    color:inherit;
+    padding:0 1px;
+    border-radius:2px;
+  }
+  .count{
+    font-size:11px;
+    color:var(--sub);
+    margin-left:auto;
+    font-family:"IBM Plex Mono",monospace;
+  }
+  li.node > .row{justify-content:space-between;}
+  .left{display:flex;align-items:baseline;gap:8px;min-width:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Mayall / DESI systems map</h1>
+  <p class="tagline">Click any row to expand or collapse. Tags show which project owns the subsystem.</p>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--mayall)"></span>Mayall</span>
+    <span><span class="dot" style="background:var(--desi)"></span>DESI</span>
+    <span><span class="dot" style="background:var(--plc)"></span>PLC</span>
+    <span><span class="dot" style="background:var(--mixed)"></span>mixed / other</span>
+  </div>
+  <div class="controls">
+    <input type="text" id="search" placeholder="Filter (e.g. cooling, hydraulics, chiller)...">
+    <button id="expandAll">Expand all</button>
+    <button id="collapseAll">Collapse all</button>
+  </div>
+</header>
+<div class="tree" id="tree"></div>
+</div>
+
+<script>
+const DATA = [
+{n:"Telescope", tag:"mayall", c:[
+  {n:"Mirror and optics", tag:"mayall", c:[{n:"Baffles"}]},
+  {n:"Servos", tag:"mayall", note:"Mayall, TCS", c:[
+    {n:"Motors, tachs, encoders (incr and abs)"},
+    {n:"Syncros (selsyns)"}
+  ]},
+  {n:"PMTC", tag:"mayall", note:"Mayall, PMTC and acorn", c:[
+    {n:"Blower"}, {n:"Temperature sensors"}, {n:"Controls (in cass cage)"}
+  ]},
+  {n:"MAPS", tag:"mayall", note:"Mayall, MTC and acorn", c:[
+    {n:"Load cells"}, {n:"Air bags and bladders"}
+  ]},
+  {n:"Fiber wraps and run", tag:"desi", c:[{n:"Dec and HA wraps"}]},
+  {n:"Focal plane cooling", tag:"desi", c:[
+    {n:"Novec cooling lines, manifolds, and chillers in compressor rooms"}
+  ]},
+  {n:"Dry air", tag:"desi", c:[
+    {n:"Contamination monitor"},
+    {n:"Manifold with valves and compressors in dark rooms"}
+  ]},
+  {n:"Counterweights", tag:"mayall", note:"PLC controlled", c:[
+    {n:"Dec balance counterweights", c:[{n:"Dec axial"},{n:"Dec transverse"}]},
+    {n:"RA balance counterweights", c:[{n:"RA vertical"},{n:"RA horizontal"}]}
+  ]},
+  {n:"Mirror covers", tag:"mayall", note:"PLC controlled"},
+  {n:"E-stop system", tag:"mayall", note:"linked into the PLC"},
+  {n:"PLC and controls", tag:"plc", c:[{n:"PS 2 and screen room"}]},
+  {n:"Fiberview cameras", tag:"desi", note:"in cass cage", c:[{n:"FVC"},{n:"FFVC"}]},
+  {n:"Hydraulics", tag:"mayall", c:[
+    {n:"2x pumps on the P floor and controls"},
+    {n:"North and south journals"},
+    {n:"Cooling (floor coil glycol) on V floor and in hammerhead"}
+  ]},
+  {n:"Pointing camera"},
+  {n:"Cassegrain ramp", tag:"plc", note:"PLC only"},
+  {n:"Mirror air circulation fans", note:"manual on console"}
+]},
+{n:"Top ring", tag:"desi", c:[
+  {n:"Calibration system", c:[
+    {n:"4 cal boxes"},
+    {n:"Cal screen", note:"see IV.A.7 networking"}
+  ]},
+  {n:"Hexapod", c:[{n:"Control and power box (in cass cage)"}]},
+  {n:"FP Novec cooling"},
+  {n:"FPE", c:[
+    {n:"Corrector"},
+    {n:"Petals", c:[{n:"Petal boxes"},{n:"Meanwell power"}]}
+  ]},
+  {n:"Strain gages"},
+  {n:"Power AC through telescope to top ring", tag:"mixed"},
+  {n:"Networking", tag:"mixed", note:"switches and cabling to top ring", c:[
+    {n:"Switches in the cass cage"}
+  ]}
+]},
+{n:"Dome", tag:"mixed", c:[
+  {n:"Upper and lower shutters", tag:"plc"},
+  {n:"Dome rotation", tag:"plc", note:"PLC/acorn", c:[{n:"Motors, VFDs, encoders and controls"}]},
+  {n:"Cranes", tag:"mixed", note:"Manual/PLC/acorn", c:[
+    {n:"5/50T and dome crane position encoder system"},
+    {n:"Jibs, 3x"}
+  ]},
+  {n:"Windscreen", tag:"plc"},
+  {n:"Slip rings", note:"N/A"},
+  {n:"Temperature sensors", note:"acorn/env"},
+  {n:"Flat screen", note:"N/A"},
+  {n:"Louvers", note:"separate system, routed through acorn"},
+  {n:"Air circulation fans and exhausts", c:[{n:"B29 fan", note:"Manual/acorn"}]},
+  {n:"High and low dome lights", tag:"plc"}
+]},
+{n:"Shack", tag:"desi", c:[
+  {n:"Clean room control and system", c:[
+    {n:"Air handlers"},
+    {n:"Control (PLC) and computer", tag:"plc"},
+    {n:"Humidity control"},
+    {n:"Condensate/water sump pump drain controls"}
+  ]},
+  {n:"Spectrographs", c:[
+    {n:"Cameras", c:[
+      {n:"Muscade and control rack, and racks"},
+      {n:"Spectrograph chillers", note:"see V.A.2.b building glycol"},
+      {n:"CCD FEE power"}
+    ]},
+    {n:"Spectro controls (shutters etc.)", c:[
+      {n:"Per-unit spectro control box"},
+      {n:"Main unit outside shack"}
+    ]},
+    {n:"Network", c:[{n:"Network switches"}]}
+  ]}
+]},
+{n:"Supporting systems", tag:"mixed", c:[
+  {n:"Environmental monitors", c:[
+    {n:"Weather station systems", c:[
+      {n:"Catwalk"},{n:"Dome sensors"},{n:"Telescope"},{n:"Outside"}
+    ]},
+    {n:"Particle counter"},
+    {n:"Others", c:[{n:"All-sky camera"},{n:"DIMM"}]},
+    {n:"Sky brightness monitor", tag:"desi"}
+  ]},
+  {n:"Dome cameras"}
+]},
+{n:"Building", tag:"mixed", c:[
+  {n:"Facility glycol", c:[
+    {n:"Cool coil", c:[
+      {n:"AHUs"},{n:"Chillers and pumps"},{n:"Controls"},{n:"Booster pump (M floor)"}
+    ]},
+    {n:"Floor coil", c:[
+      {n:"Spectro chillers", note:"see III.B.b"},
+      {n:"Focal plane chiller", note:"see I.A.6"},
+      {n:"Chillers and pumps"},
+      {n:"Controls"},
+      {n:"Booster pump (V floor)"}
+    ]},
+    {n:"Leak detection system"}
+  ]},
+  {n:"Electricity", c:[
+    {n:"Raw power", c:[{n:"Current monitoring system"}]},
+    {n:"Transfer switch and generator", c:[
+      {n:"Generator and backup generator"},{n:"Controls"},{n:"Cooling"}
+    ]},
+    {n:"UPS", c:[
+      {n:"Main UPS"},
+      {n:"Spectrograph chiller UPS"},
+      {n:"Focal plane chiller UPS"},
+      {n:"Surge protectors and battery backups"},
+      {n:"Status monitoring system"}
+    ]},
+    {n:"Emergency system", c:[{n:"Fire alarm system"}]}
+  ]},
+  {n:"Water and sewage", c:[
+    {n:"Rock house pump and holding tank"},{n:"Septic system"}
+  ]},
+  {n:"Air", c:[
+    {n:"Building air"},
+    {n:"Dry air", c:[
+      {n:"Dark room dry air compressors for focal plane"},
+      {n:"P-floor dry air for MAPS etc."},
+      {n:"MZ floor air dryer"},
+      {n:"Dry air monitoring system"}
+    ]}
+  ]},
+  {n:"Networking, communications, and phones"},
+  {n:"Intercoms and cameras"},
+  {n:"Mirror and instrument lift"},
+  {n:"Mirror chamber"},
+  {n:"G floor cranes"}
+]}
+];
+
+function countLeaves(node){
+  if(!node.c || node.c.length===0) return 1;
+  return node.c.reduce((s,ch)=>s+countLeaves(ch),0);
+}
+
+function buildList(nodes, isRoot){
+  const ul = document.createElement('ul');
+  ul.className = 'node-list' + (isRoot ? ' root' : '');
+  nodes.forEach(node=>{
+    const li = document.createElement('li');
+    li.className = 'node' + (node.c && node.c.length ? '' : ' leaf');
+    if(isRoot) li.classList.add('open');
+
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    const left = document.createElement('div');
+    left.className = 'left';
+
+    const toggle = document.createElement('span');
+    toggle.className = 'toggle';
+    toggle.textContent = (node.c && node.c.length) ? '▸' : '·';
+
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = node.n;
+    label.dataset.text = node.n.toLowerCase();
+
+    left.appendChild(toggle);
+    left.appendChild(label);
+
+    if(node.note){
+      const note = document.createElement('span');
+      note.className = 'note';
+      note.textContent = '(' + node.note + ')';
+      left.appendChild(note);
+    }
+
+    row.appendChild(left);
+
+    const rightBits = document.createElement('div');
+    rightBits.style.display='flex';
+    rightBits.style.alignItems='center';
+    rightBits.style.gap='8px';
+
+    if(node.tag){
+      const tag = document.createElement('span');
+      tag.className = 'tag ' + node.tag;
+      tag.textContent = node.tag;
+      rightBits.appendChild(tag);
+    }
+    if(node.c && node.c.length){
+      const count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = countLeaves(node);
+      rightBits.appendChild(count);
+    }
+    row.appendChild(rightBits);
+    li.appendChild(row);
+
+    if(node.c && node.c.length){
+      const childUl = buildList(node.c, false);
+      childUl.className = 'node-list children';
+      li.appendChild(childUl);
+      row.addEventListener('click', (e)=>{
+        li.classList.toggle('open');
+      });
+    }
+
+    ul.appendChild(li);
+  });
+  return ul;
+}
+
+const treeEl = document.getElementById('tree');
+treeEl.appendChild(buildList(DATA, true));
+
+document.getElementById('expandAll').addEventListener('click', ()=>{
+  document.querySelectorAll('#tree li.node').forEach(li=>li.classList.add('open'));
+});
+document.getElementById('collapseAll').addEventListener('click', ()=>{
+  document.querySelectorAll('#tree li.node').forEach(li=>{
+    if(li.parentElement.classList.contains('root')) return;
+    li.classList.remove('open');
+  });
+});
+
+document.getElementById('search').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  const allLis = document.querySelectorAll('#tree li.node');
+  document.querySelectorAll('#tree .label').forEach(l=>{
+    l.innerHTML = l.dataset.text.replace(/^\w/, c=>c.toUpperCase());
+    // restore original casing by re-setting textContent properly
+  });
+  // simpler: rebuild labels raw text, then re-highlight
+  if(!q){
+    document.querySelectorAll('#tree .label').forEach(l=>{
+      l.textContent = l.dataset.orig || l.textContent;
+    });
+    allLis.forEach(li=>{ li.style.display=''; });
+    return;
+  }
+  allLis.forEach(li=>{
+    const label = li.querySelector(':scope > .row .label');
+    const text = label.dataset.text;
+    const match = text.includes(q);
+    let childMatch = false;
+    li.querySelectorAll('.label').forEach(sub=>{
+      if(sub.dataset.text.includes(q)) childMatch = true;
+    });
+    if(match || childMatch){
+      li.style.display='';
+      if(childMatch) li.classList.add('open');
+    } else {
+      li.style.display='none';
+    }
+  });
+});
+
+// store originals for restore
+document.querySelectorAll('#tree .label').forEach(l=>{ l.dataset.orig = l.textContent; });
+</script>
+</body>
+</html>

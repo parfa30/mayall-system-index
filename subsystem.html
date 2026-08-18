@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subsystem – Mayall / DESI</title>
+<style>
+:root {
+  --bg:     #f6f4ef;
+  --panel:  #ffffff;
+  --ink:    #1e2a26;
+  --sub:    #5b6a63;
+  --line:   #d8d3c6;
+  --mayall: #8a6d3b;
+  --desi:   #2f6f5e;
+  --plc:    #3a5a8c;
+  --mixed:  #7a4a6a;
+  --accent: #c96a3d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  padding: 28px 18px 80px;
+}
+.wrap { max-width: 820px; margin: 0 auto; }
+
+/* Breadcrumb */
+.breadcrumb {
+  font-size: 13px;
+  color: var(--sub);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.breadcrumb a { color: var(--sub); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb .sep { opacity: 0.4; }
+.breadcrumb .current { color: var(--ink); font-weight: 500; }
+
+/* Page header row */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+h1 {
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+/* Buttons */
+button {
+  font-family: inherit;
+  font-size: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 6px 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button.primary:hover { opacity: 0.88; color: #fff; }
+#edit-btn { margin-top: 3px; flex-shrink: 0; }
+
+/* Owner strip */
+.note-strip {
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 24px;
+  padding: 8px 14px;
+  background: #f0ece2;
+  border-radius: 4px;
+  border-left: 3px solid var(--line);
+}
+.note-strip .owner-label {
+  font-size: 10px;
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sub);
+  margin-right: 8px;
+}
+
+/* Content area */
+.content-area {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 28px 32px;
+  line-height: 1.75;
+  font-size: 14px;
+}
+.content-area h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 28px 0 10px;
+}
+.content-area h2:first-child { margin-top: 0; }
+.content-area h3 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sub);
+  margin: 28px 0 8px;
+}
+.content-area h3:first-child { margin-top: 0; }
+.content-area p { margin: 0 0 12px; }
+.content-area a { color: var(--accent); text-decoration: none; }
+.content-area a:hover { text-decoration: underline; }
+.content-area ul, .content-area ol { padding-left: 22px; margin: 0 0 12px; }
+.content-area li { margin: 5px 0; }
+.content-area code {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  background: #f0ece2;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.content-area hr { border: none; border-top: 1px solid var(--line); margin: 24px 0; }
+.content-area table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.content-area th {
+  text-align: left;
+  padding: 7px 10px;
+  background: #f0ece2;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--sub);
+}
+.content-area td { padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
+
+/* Editor */
+.editor-wrap { display: none; }
+.editor-textarea {
+  display: block;
+  width: 100%;
+  min-height: 520px;
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  padding: 20px 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: var(--ink);
+  resize: vertical;
+}
+.editor-textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.editor-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #eee9df;
+  border: 1px solid var(--line);
+  border-radius: 0 0 6px 6px;
+}
+.editor-status {
+  font-size: 12px;
+  color: var(--sub);
+  font-style: italic;
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.editor-status.show { opacity: 1; }
+.editor-status.error { color: #b94040; }
+
+/* No-content placeholder */
+.no-content { color: var(--sub); }
+.no-content p { margin: 0 0 14px; }
+.no-content code {
+  display: block;
+  background: #f0ece2;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  color: var(--ink);
+  margin: 8px 0 16px;
+  white-space: pre;
+}
+.no-content .example {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+/* Drawings panel */
+.drawings-panel {
+  margin-top: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.drawings-panel-header {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sub);
+  padding: 9px 16px;
+  background: #eee9df;
+  border-bottom: 1px solid var(--line);
+}
+.drawings-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.drawings-panel th {
+  text-align: left;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--sub);
+  border-bottom: 1px solid var(--line);
+  background: #f7f4ee;
+}
+.drawings-panel td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 13px;
+}
+.drawings-panel tr:last-child td { border-bottom: none; }
+.drawings-panel tr:hover td { background: #f9f7f2; }
+.drawings-panel a { color: var(--accent); text-decoration: none; }
+.drawings-panel a:hover { text-decoration: underline; }
+.drawings-empty {
+  padding: 16px;
+  color: #bbb8b0;
+  font-style: italic;
+  font-size: 13px;
+}
+
+/* Links panel */
+.links-panel {
+  margin-top: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.links-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 16px;
+  background: #eee9df;
+  border-bottom: 1px solid var(--line);
+}
+.links-panel-title {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sub);
+}
+button.add-link-btn {
+  font-family: inherit;
+  font-size: 12px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--sub);
+  padding: 3px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button.add-link-btn:hover { border-color: var(--accent); color: var(--accent); }
+.links-list { list-style: none; margin: 0; padding: 0; }
+.links-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.links-list li:last-child { border-bottom: none; }
+.links-list a { color: var(--accent); text-decoration: none; }
+.links-list a:hover { text-decoration: underline; }
+.links-list .link-desc {
+  font-size: 12px;
+  color: var(--sub);
+  margin-left: 4px;
+}
+.links-list .del-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: #ccc;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 2px;
+}
+.links-list .del-btn:hover { color: #b94040; }
+.links-empty {
+  padding: 14px 16px;
+  color: #bbb8b0;
+  font-style: italic;
+  font-size: 13px;
+}
+.add-link-form {
+  display: none;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: #f9f7f2;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.add-link-form.open { display: flex; }
+.add-link-form input {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.add-link-form input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.add-link-form input.inp-title { width: 200px; }
+.add-link-form input.inp-url   { flex: 1; min-width: 220px; }
+.add-link-form input.inp-desc  { width: 200px; }
+button.submit-link {
+  font-family: inherit;
+  font-size: 12px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button.submit-link:hover { opacity: 0.88; }
+button.cancel-link {
+  font-family: inherit;
+  font-size: 12px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--sub);
+  padding: 6px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button.cancel-link:hover { border-color: var(--sub); }
+
+/* Load error */
+.load-error {
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--sub);
+  line-height: 1.7;
+}
+.load-error code {
+  display: block;
+  background: #eee9df;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="breadcrumb">
+    <a href="mayall_desi_systems_diagram.html">Overview</a>
+    <span class="sep">/</span>
+    <a href="#" id="sys-link">System</a>
+    <span class="sep">/</span>
+    <span class="current" id="sub-crumb">Subsystem</span>
+  </nav>
+
+  <div class="page-header">
+    <h1 id="page-title">Loading&hellip;</h1>
+    <button id="edit-btn" style="display:none">Edit page</button>
+  </div>
+
+  <div id="note-strip" style="display:none" class="note-strip"></div>
+
+  <div class="content-area" id="content-area" style="display:none"></div>
+
+  <div class="drawings-panel" id="drawings-panel" style="display:none">
+    <div class="drawings-panel-header">Drawings</div>
+    <table id="drawings-table">
+      <thead>
+        <tr>
+          <th>Drawing Number</th>
+          <th>Filename</th>
+          <th>Description</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="drawings-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="links-panel" id="links-panel" style="display:none">
+    <div class="links-panel-header">
+      <span class="links-panel-title">Other Documentation</span>
+      <button class="add-link-btn" id="add-link-btn">+ Add link</button>
+    </div>
+    <ul class="links-list" id="links-list"></ul>
+    <div class="add-link-form" id="add-link-form">
+      <input class="inp-title" id="inp-title" type="text" placeholder="Title">
+      <input class="inp-url"   id="inp-url"   type="url"  placeholder="https://…">
+      <input class="inp-desc"  id="inp-desc"  type="text" placeholder="Description (optional)">
+      <button class="submit-link" id="submit-link">Add</button>
+      <button class="cancel-link" id="cancel-link">Cancel</button>
+    </div>
+  </div>
+
+  <div class="editor-wrap" id="editor-wrap">
+    <textarea class="editor-textarea" id="editor-textarea" spellcheck="false"></textarea>
+    <div class="editor-footer">
+      <button class="primary" id="save-btn">Save</button>
+      <button id="cancel-btn">Cancel</button>
+      <span class="editor-status" id="editor-status"></span>
+    </div>
+  </div>
+
+</div>
+
+<script src="loader.js"></script>
+<script>
+(function () {
+  var params    = new URLSearchParams(location.search);
+  var systemId  = params.get('system') || '';
+  var subId     = params.get('sub')    || '';   // subsystem_id
+
+  var titleEl      = document.getElementById('page-title');
+  var noteStrip    = document.getElementById('note-strip');
+  var contentEl    = document.getElementById('content-area');
+  var drawingsPanel = document.getElementById('drawings-panel');
+  var drawingsTbody = document.getElementById('drawings-tbody');
+  var linksPanel    = document.getElementById('links-panel');
+  var linksList     = document.getElementById('links-list');
+  var addLinkBtn    = document.getElementById('add-link-btn');
+  var addLinkForm   = document.getElementById('add-link-form');
+  var inpTitle      = document.getElementById('inp-title');
+  var inpUrl        = document.getElementById('inp-url');
+  var inpDesc       = document.getElementById('inp-desc');
+  var submitLink    = document.getElementById('submit-link');
+  var cancelLink    = document.getElementById('cancel-link');
+  var editBtn      = document.getElementById('edit-btn');
+  var editorWrap   = document.getElementById('editor-wrap');
+  var textarea     = document.getElementById('editor-textarea');
+  var saveBtn      = document.getElementById('save-btn');
+  var cancelBtn    = document.getElementById('cancel-btn');
+  var statusEl     = document.getElementById('editor-status');
+
+  var rawHtml = '';
+  var slug    = '';
+
+  // ── Load systems + drawings in parallel ───────────────────────────────────
+
+  Promise.all([loadSystems(), loadDrawings().catch(function () { return []; }), loadLinks().catch(function () { return []; })])
+  .then(function (results) {
+    var systems  = results[0];
+    var drawings = results[1];
+    var links    = results[2];
+    var system = systems.find(function (s) { return s.id === systemId; });
+    var sub    = system && system.subsystems.find(function (s) { return s.id === subId; });
+
+    if (!system || !sub) {
+      titleEl.textContent = 'Not found';
+      contentEl.style.display = '';
+      contentEl.innerHTML = '<p class="no-content">No subsystem matched those parameters. ' +
+        '<a href="mayall_desi_systems_diagram.html">Return to overview.</a></p>';
+      return;
+    }
+
+    slug = subId;   // subsystem_id is already the file slug
+
+    document.title = sub.name + ' – ' + system.label + ' – Mayall / DESI';
+    titleEl.textContent = sub.name;
+
+    var sysLink = document.getElementById('sys-link');
+    sysLink.textContent = system.label;
+    sysLink.href = 'system.html?system=' + encodeURIComponent(systemId);
+    document.getElementById('sub-crumb').textContent = sub.name;
+
+    if (sub.owner) {
+      noteStrip.innerHTML = '<span class="owner-label">Owner</span>' + esc(sub.owner);
+      noteStrip.style.display = '';
+    }
+
+    contentEl.style.display = '';
+
+    // Drawings panel (always shown, populated from drawings.csv)
+    renderDrawings(drawings, systemId, subId);
+
+    // Links panel
+    renderLinks(links, systemId, subId);
+
+    // Try to load the content file
+    fetch('/api/content/' + systemId + '/' + slug)
+      .then(function (resp) {
+        if (!resp.ok) throw new Error(resp.status);
+        return resp.text();
+      })
+      .then(function (html) {
+        rawHtml = html;
+        contentEl.innerHTML = html;
+        editBtn.style.display = '';
+      })
+      .catch(function () {
+        rawHtml = '';
+        contentEl.innerHTML = noContentHtml(systemId, subId, sub.name);
+        editBtn.style.display = '';
+      });
+
+  }).catch(function () {
+    titleEl.textContent = 'Could not load data.csv';
+    contentEl.style.display = '';
+    contentEl.innerHTML =
+      '<div class="load-error">This page requires the Flask server.<br>' +
+      'Run: <code>python3 server.py</code>' +
+      'Then open <a href="http://localhost:8080">http://localhost:8080</a></div>';
+  });
+
+  // ── Editor ────────────────────────────────────────────────────────────────
+
+  editBtn.addEventListener('click', function () {
+    textarea.value = rawHtml || starterTemplate(sub ? sub.name : subId);
+    contentEl.style.display   = 'none';
+    editorWrap.style.display  = 'block';
+    editBtn.style.display     = 'none';
+    textarea.focus();
+  });
+
+  cancelBtn.addEventListener('click', function () {
+    editorWrap.style.display = 'none';
+    contentEl.style.display  = '';
+    editBtn.style.display    = '';
+    clearStatus();
+  });
+
+  saveBtn.addEventListener('click', function () {
+    var html = textarea.value;
+    saveBtn.disabled = true;
+    showStatus('Saving…', false);
+
+    fetch('/api/content/' + systemId + '/' + slug, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      body: html
+    })
+    .then(function (resp) {
+      if (!resp.ok) throw new Error('Server error ' + resp.status);
+      rawHtml = html;
+      contentEl.innerHTML  = html;
+      editorWrap.style.display = 'none';
+      contentEl.style.display  = '';
+      editBtn.style.display    = '';
+      showStatus('Saved', false);
+      setTimeout(clearStatus, 2000);
+    })
+    .catch(function (err) {
+      showStatus('Error: ' + err.message, true);
+    })
+    .finally(function () {
+      saveBtn.disabled = false;
+    });
+  });
+
+  // Ctrl/Cmd+S to save while in the editor
+  textarea.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      saveBtn.click();
+    }
+  });
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  function showStatus(msg, isError) {
+    statusEl.textContent = msg;
+    statusEl.className   = 'editor-status show' + (isError ? ' error' : '');
+  }
+  function clearStatus() {
+    statusEl.className = 'editor-status';
+  }
+
+  // ── Links panel ───────────────────────────────────────────────────────────
+
+  function renderLinks(links, sysId, subId) {
+    linksPanel.style.display = '';
+    var rows = links.filter(function (l) {
+      return l.system_id === sysId && l.subsystem_id === subId;
+    });
+    linksList.innerHTML = '';
+    if (rows.length === 0) {
+      var empty = document.createElement('li');
+      empty.className = 'links-empty';
+      empty.textContent = 'No links yet. Use + Add link to add one.';
+      linksList.appendChild(empty);
+    } else {
+      rows.forEach(function (l) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = l.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = l.title || l.url;
+        li.appendChild(a);
+        if (l.description) {
+          var desc = document.createElement('span');
+          desc.className = 'link-desc';
+          desc.textContent = '— ' + l.description;
+          li.appendChild(desc);
+        }
+        var del = document.createElement('button');
+        del.className = 'del-btn';
+        del.title = 'Remove this link';
+        del.textContent = '×';
+        del.addEventListener('click', function () {
+          if (!confirm('Remove "' + (l.title || l.url) + '"?')) return;
+          fetch('/api/links/' + encodeURIComponent(sysId) + '/' + encodeURIComponent(subId) +
+                '?url=' + encodeURIComponent(l.url), { method: 'DELETE' })
+          .then(function (r) {
+            if (r.ok) loadLinks().catch(function () { return []; }).then(function (updated) {
+              renderLinks(updated, sysId, subId);
+            });
+          });
+        });
+        li.appendChild(del);
+        linksList.appendChild(li);
+      });
+    }
+  }
+
+  // Add link form toggle
+  addLinkBtn.addEventListener('click', function () {
+    addLinkForm.classList.toggle('open');
+    if (addLinkForm.classList.contains('open')) inpTitle.focus();
+  });
+  cancelLink.addEventListener('click', function () {
+    addLinkForm.classList.remove('open');
+    inpTitle.value = ''; inpUrl.value = ''; inpDesc.value = '';
+  });
+  submitLink.addEventListener('click', function () {
+    var title = inpTitle.value.trim();
+    var url   = inpUrl.value.trim();
+    var desc  = inpDesc.value.trim();
+    if (!title || !url) { inpUrl.focus(); return; }
+    submitLink.disabled = true;
+    fetch('/api/links/' + encodeURIComponent(systemId) + '/' + encodeURIComponent(subId), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: title, url: url, description: desc })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Server error');
+      inpTitle.value = ''; inpUrl.value = ''; inpDesc.value = '';
+      addLinkForm.classList.remove('open');
+      return loadLinks().catch(function () { return []; });
+    }).then(function (updated) {
+      renderLinks(updated, systemId, subId);
+    }).finally(function () {
+      submitLink.disabled = false;
+    });
+  });
+  // Submit on Enter in the URL field
+  inpUrl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') submitLink.click();
+  });
+
+  function renderDrawings(drawings, sysId, subId) {
+    drawingsPanel.style.display = '';
+    var rows = drawings.filter(function (d) {
+      return d.system_id === sysId && d.subsystem_id === subId;
+    });
+    if (rows.length === 0) {
+      drawingsTbody.innerHTML =
+        '<tr><td colspan="4" class="drawings-empty">No drawings on file yet. ' +
+        'Add rows to drawings.csv to populate this table.</td></tr>';
+      return;
+    }
+    drawingsTbody.innerHTML = '';
+    rows.forEach(function (d) {
+      var tr = document.createElement('tr');
+      var nameCell = d.link
+        ? '<a href="' + esc(d.link) + '" target="_blank">' + esc(d.drawing_number || d.filename || '—') + '</a>'
+        : esc(d.drawing_number || '—');
+      var fileCell = d.link && d.filename
+        ? '<a href="' + esc(d.link) + '" target="_blank">' + esc(d.filename) + '</a>'
+        : esc(d.filename || '—');
+      tr.innerHTML =
+        '<td>' + nameCell + '</td>' +
+        '<td>' + fileCell + '</td>' +
+        '<td>' + esc(d.description) + '</td>' +
+        '<td>' + esc(d.status) + '</td>';
+      drawingsTbody.appendChild(tr);
+    });
+  }
+
+  function starterTemplate(name) {
+    return '<p>\n  Description of ' + esc(name) + '...\n</p>\n\n' +
+      '<h3>Software</h3>\n' +
+      '<ul>\n' +
+      '  <li>—</li>\n' +
+      '</ul>\n';
+  }
+
+  function noContentHtml(sysId, sl, name) {
+    return '<div class="no-content">' +
+      '<p>No notes yet for this subsystem. Click <strong>Edit page</strong> to add content.</p>' +
+      '<p>Content will be saved to:</p>' +
+      '<code>content/' + esc(sysId) + '/' + esc(sl) + '.html</code>' +
+      '</div>';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+})();
+</script>
+</body>
+</html>

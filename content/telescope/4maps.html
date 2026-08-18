@@ -1,0 +1,19 @@
+<p>
+  MAPS (Mayall Active Primary Support) actively controls the forces on the primary mirror. It   prevents the mirror from resting on its hard points,
+  corrects for the gravity vector as the telescope moves, and corrects optical aberrations to
+  first order. P-floor dry air compressors supply the MAPS pneumatics. MAPS communicates  via <code>acorn</code> to GWC.
+</p>
+
+<h3>Hardware</h3>
+<ul>
+  <li><strong>36 belloframs (air bladders)</strong> — Apply controlled pneumatic force to the back of the mirror across the support points</li>
+  <li><strong>3 load cells</strong> — Measure forces at key support points to provide feedback</li>
+  <li><strong>Solenoids</strong> — Control dry air flow through the support system</li>
+  <li><strong>PLC</strong> - allows communication between cells and belloframs with <code>acorn</code>
+</ul>
+
+<h3>Software</h3>
+<ul>
+  <li><strong>Active Support GUI</strong> — operator interface for MAPS connected through the GWC router</li>
+  <li>Tcl/Tk scripts on <code>acorn</code> — read load cells and control bellofram pressures</li>
+</ul>

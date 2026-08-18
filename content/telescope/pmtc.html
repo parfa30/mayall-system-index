@@ -1,0 +1,18 @@
+<p>
+  The Primary Mirror Thermal Control system (PMTC) manages the temperature of the primary
+  mirror and the air around it to minimize thermal seeing effects and protect the mirror coating.     The PMTC circulates conditioned air over the mirror using a VFD-controlled blower, a glycol
+  heat exchanger, and an array of RTDs and thermocouples.
+</p>
+
+<h3>Hardware</h3>
+<ul>
+  <li><strong>Blower</strong> — VFD speed-controlled air handler that circulates conditioned air over and around the mirror</li>
+  <li><strong>Glycol heat exchanger</strong> — Conditions the circulated air using the building glycol system</li>
+  <li><strong>Temperature sensors</strong> — RTDs and thermocouples distributed around the mirror cell and telescope structure</li>
+  <li><strong>Controls</strong> — Electronics rack in the cassegrain cage; communicates through <code>acorn</code> to GWC</li>
+</ul>
+
+<h3>Software</h3>
+<ul>
+  <li>Tcl/Tk scripts on <code>acorn</code> — monitor and control PMTC via GWC</li>
+</ul>

@@ -1,0 +1,53 @@
+<p>
+  The Main PLC (Programmable Logic Controller) is the central safety and sequencing controller for
+  the Mayall Telescope. It is a <strong>Square D Sy Max 400</strong> and controls
+  or monitors the following:
+<ul>
+<li>mirror covers</li>
+<li>counterweights</li>
+<li>dome shutters</li>
+<li>dome rotation</li>
+<li>windscreen</li>
+<li>cranes</li>
+<li>dome lights</li>
+<li>e-stop chain</li>
+</ul>
+</p>
+
+
+
+<h3>Software</h3>
+<ul>
+<li>
+<h3>acorn — the GWC hub</h3>
+<p>
+  Most Mayall hardware subsystems communicate to the wider control network through a virtual
+  machine called <strong><code>acorn</code></strong>, running on the internal private network
+  <code>10.20.30.0/24</code> (host <code>mayall-hv-4</code>). Acorn runs approximately
+  <strong>130 tcl/tk scripts</strong> that read directly from hardware and report status,
+  events, and telemetry to the GWC router. Commands can be sent back to hardware through
+  the GWC via acorn.
+</p>
+</li>
+<li>
+<h3>GWC — Generic WIYN Client</h3>
+<p>
+  The GWC router connects all Mayall subsystem clients using a publish/subscribe messaging
+  protocol (SSDA: System / Subsystem / Device / Attribute). It supports 64 systems,
+  128 subsystems, 256 devices, with 18 IP addresses currently registered.
+</p>
+</li>
+<li>
+<h3>MED — Mayall Engineering Database</h3>
+<p>
+  Telemetry from the GWC flows into the MED, which stores and serves data for operators
+  and the DESI ICS.
+</p>
+</li>
+<li>
+ <h3>Dome GUI</h3>
+<p>
+operator interface connecting to GWC router
+</p>
+</li>
+</ul>

@@ -1,0 +1,22 @@
+<p>
+  The dome is driven by three <strong>Reliance Duty Master 3hp motors</strong> acting via
+  friction against the dome drive surface. The wheels are cantilevered by the dome's weight
+  onto the drive surface. The dome rides on 32 trucks with 2 wheels each.
+</p>
+
+<h3>Hardware chain</h3>
+<ul>
+  <li>Speed controller → 4–20 mA → inverters (3HA5, 3KA6, 3KA7) → motors 1, 2, 3</li>
+  <li>Power contactor (3KA5-E1) with circuit breaker</li>
+  <li>CW relay (3KA5-K2) and CCW relay (3KA6-K1) for direction</li>
+  <li>Overload relay (3KA7-K1) for motor protection</li>
+  <li>Dome barcode encoder (incremental) via RS-232 barcode interface → Ethernet → acorn</li>
+  <li>Velocity encoder → Ethernet → acorn</li>
+  <li>PLC (3EA1) connected to C floor console, crane stations, and acorn</li>
+</ul>
+
+<h3>Software</h3>
+<ul>
+  <li><strong><code>domeservo.tcl</code></strong> — tcl script on <code>acorn</code>; gathers barcode encoder, velocity encoder, VFD, and PLC data via GWC; sends 4–20 mA frequency command to speed controller</li>
+  <li>Hardware tcl scripts on <code>acorn</code> — individual scripts for inverters, fault monitor, and speed controller that feed into <code>domeservo.tcl</code></li>
+</ul>

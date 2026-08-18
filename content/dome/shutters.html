@@ -1,0 +1,18 @@
+<p>
+  The upper and lower shutters open and close the dome aperture. Both are
+  PLC-controlled and receive power and control signals through the dome
+  slip rings.
+
+Power and control signals are carried to the shutters via the slip rings. The shutter motion is also interlocked through the e-stop with teh telescope and rotating dome.
+</p>
+
+<h3>Hardware</h3>
+<ul>
+  <li>Lower shutter brake </li>
+</ul>
+
+<h3>Software</h3>
+<ul>
+  <li>PLC ladder logic — sequences open/close and monitors limit switch states</li>
+  <li>Tcl/Tk scripts on <code>acorn</code> — expose shutter status and commands to GWC</li>
+</ul>

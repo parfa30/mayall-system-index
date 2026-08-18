@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subsystems Index – Mayall / DESI</title>
+<style>
+:root {
+  --bg:     #f6f4ef;
+  --panel:  #ffffff;
+  --ink:    #1e2a26;
+  --sub:    #5b6a63;
+  --line:   #d8d3c6;
+  --mayall: #8a6d3b;
+  --desi:   #2f6f5e;
+  --plc:    #3a5a8c;
+  --mixed:  #7a4a6a;
+  --accent: #c96a3d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  padding: 28px 18px 80px;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+
+a.back {
+  font-size: 13px;
+  color: var(--sub);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+a.back:hover { color: var(--accent); }
+
+h1 {
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.tagline { color: var(--sub); font-size: 13px; margin: 0 0 20px; }
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+input[type="text"] {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  width: 280px;
+}
+input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.count { font-size: 12px; color: var(--sub); font-family: "IBM Plex Mono", monospace; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 13px;
+}
+colgroup col.wide { width: 30%; }
+thead th {
+  text-align: left;
+  padding: 9px 13px;
+  font-size: 11px;
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sub);
+  background: #eee9df;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+thead th:hover { color: var(--accent); }
+thead th.sorted { color: var(--ink); }
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover td { background: #f9f7f2; }
+td { padding: 8px 13px; vertical-align: middle; }
+td.mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--sub); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.empty { text-align: center; padding: 48px; color: var(--sub); font-style: italic; }
+.load-error {
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--sub);
+  line-height: 1.7;
+}
+.load-error code {
+  display: block;
+  background: #eee9df;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Systems overview</a>
+  <h1>Subsystems Index</h1>
+  <p class="tagline">All subsystems from data.csv. Click any column header to sort.</p>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Filter by any field…">
+    <span class="count" id="count"></span>
+  </div>
+
+  <table id="main-table">
+    <colgroup>
+      <col>
+      <col class="wide">
+      <col>
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th data-col="system_label">System</th>
+        <th data-col="name">Subsystem Name</th>
+        <th data-col="id">Subsystem ID</th>
+        <th data-col="owner">Owner</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script src="loader.js"></script>
+<script>
+(function () {
+  var tbody   = document.getElementById('tbody');
+  var countEl = document.getElementById('count');
+  var search  = document.getElementById('search');
+  var allRows = [];
+  var sortCol = 'system_label';
+  var sortAsc = true;
+
+  loadSystems().then(function (systems) {
+    systems.forEach(function (s) {
+      s.subsystems.forEach(function (sub) {
+        allRows.push({
+          system_id:    s.id,
+          system_label: s.label,
+          id:           sub.id,
+          name:         sub.name,
+          owner:        sub.owner || '',
+          note:         sub.note || '',
+        });
+      });
+    });
+    render(sorted(allRows));
+  }).catch(function () {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="load-error">' +
+      'Could not load data.csv. Make sure the Flask server is running.<br>' +
+      'Run: <code>python3 server.py</code></div></td></tr>';
+  });
+
+  function render(rows) {
+    countEl.textContent = rows.length + ' subsystem' + (rows.length !== 1 ? 's' : '');
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">No subsystems match.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var sysHref = 'system.html?system=' + encodeURIComponent(r.system_id);
+      var subHref = 'subsystem.html?system=' + encodeURIComponent(r.system_id) +
+                    '&sub=' + encodeURIComponent(r.id);
+      tr.innerHTML =
+        '<td><a href="' + sysHref + '">' + esc(r.system_label) + '</a></td>' +
+        '<td><a href="' + subHref + '">' + esc(r.name) + '</a></td>' +
+        '<td class="mono">' + esc(r.id) + '</td>' +
+        '<td>' + esc(r.owner) + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filtered() {
+    var q = search.value.trim().toLowerCase();
+    if (!q) return allRows;
+    return allRows.filter(function (r) {
+      return [r.system_label, r.name, r.id, r.owner, r.note]
+        .some(function (v) { return v.toLowerCase().includes(q); });
+    });
+  }
+
+  function sorted(rows) {
+    if (!sortCol) return rows;
+    return rows.slice().sort(function (a, b) {
+      var av = (a[sortCol] || '').toLowerCase();
+      var bv = (b[sortCol] || '').toLowerCase();
+      return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+  }
+
+  search.addEventListener('input', function () { render(sorted(filtered())); });
+
+  document.querySelectorAll('thead th').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var col = th.dataset.col;
+      sortAsc = (sortCol === col) ? !sortAsc : true;
+      sortCol = col;
+      document.querySelectorAll('thead th').forEach(function (t) { t.classList.remove('sorted'); });
+      th.classList.add('sorted');
+      render(sorted(filtered()));
+    });
+  });
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+})();
+</script>
+</body>
+</html>

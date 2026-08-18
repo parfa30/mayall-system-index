@@ -1,0 +1,20 @@
+<p>
+  The emergency stop (e-stop) system is an independent safety circuit hardwired directly into
+  the main PLC. It provides safety stops and cuts power to the telescope drives in an emergency,
+  regardless of the state of any software system.
+</p>
+
+<p>
+  The e-stop chain runs through the CRIO-V module (velocity servo), the main PLC, and the
+  console buttons and interlocks. When triggered, the system cuts drive power to the HA and
+  Dec servo motors.
+</p>
+
+<h3>Interlock sources</h3>
+<ul>
+  <li>Console e-stop buttons (C floor)</li>
+  <li>PLC-monitored faults (hydraulic pressure loss, drive overload, etc.)</li>
+  <li>Cassegrain ramp position (ramp must be stowed for telescope motion)</li>
+  <li>Crane interlock stations</li>
+</ul>
+

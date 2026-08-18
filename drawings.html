@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawings Index – Mayall / DESI</title>
+<style>
+:root {
+  --bg:     #f6f4ef;
+  --panel:  #ffffff;
+  --ink:    #1e2a26;
+  --sub:    #5b6a63;
+  --line:   #d8d3c6;
+  --accent: #c96a3d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  padding: 28px 18px 80px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; }
+
+a.back {
+  font-size: 13px;
+  color: var(--sub);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+a.back:hover { color: var(--accent); }
+
+h1 {
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.tagline { color: var(--sub); font-size: 13px; margin: 0 0 16px; }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+input[type="text"],
+select {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  appearance: none;
+  -webkit-appearance: none;
+}
+input[type="text"] { width: 260px; }
+select {
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235b6a63'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  cursor: pointer;
+  min-width: 140px;
+}
+input[type="text"]:focus,
+select:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+select:hover { border-color: var(--sub); }
+
+.filter-label {
+  font-size: 11px;
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--sub);
+}
+button.clear-btn {
+  font-family: inherit;
+  font-size: 12px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--sub);
+  padding: 6px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button.clear-btn:hover { border-color: var(--accent); color: var(--accent); }
+button.clear-btn:disabled { opacity: 0.4; cursor: default; }
+
+.count { font-size: 12px; color: var(--sub); font-family: "IBM Plex Mono", monospace; margin-left: auto; }
+
+/* Table */
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 13px;
+}
+thead th {
+  text-align: left;
+  padding: 9px 13px;
+  font-size: 11px;
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sub);
+  background: #eee9df;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+thead th:hover { color: var(--accent); }
+thead th.sorted-asc::after  { content: ' ↑'; }
+thead th.sorted-desc::after { content: ' ↓'; }
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover td { background: #f9f7f2; }
+td { padding: 8px 13px; vertical-align: top; word-break: break-word; }
+td.sys    { font-size: 12px; color: var(--sub); white-space: nowrap; }
+td.num    { font-family: "IBM Plex Mono", monospace; font-size: 12px; white-space: nowrap; }
+td.desc   { line-height: 1.5; }
+td.status { font-size: 12px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.empty { text-align: center; padding: 48px; color: var(--sub); font-style: italic; }
+.load-error {
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--sub);
+  line-height: 1.7;
+}
+.load-error code {
+  display: block;
+  background: #eee9df;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Systems overview</a>
+  <h1>Drawings Index</h1>
+  <p class="tagline">All drawings from drawings.csv. Click any column header to sort.</p>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Search any field…">
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="filter-row">
+    <span class="filter-label">Filter:</span>
+    <select id="filter-system">
+      <option value="">All systems</option>
+    </select>
+    <select id="filter-subsystem">
+      <option value="">All subsystems</option>
+    </select>
+    <select id="filter-status">
+      <option value="">All statuses</option>
+    </select>
+    <button class="clear-btn" id="clear-btn" disabled>Clear filters</button>
+  </div>
+
+  <table id="main-table">
+    <colgroup>
+      <col style="width:10%">
+      <col style="width:10%">
+      <col style="width:12%">
+      <col style="width:14%">
+      <col style="width:45%">
+      <col style="width:9%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th data-col="system_label">System</th>
+        <th data-col="subsystem_name">Subsystem</th>
+        <th data-col="drawing_number">Drawing Number</th>
+        <th data-col="filename">Filename</th>
+        <th data-col="description">Description</th>
+        <th data-col="status">Status</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script src="loader.js"></script>
+<script>
+(function () {
+  var tbody      = document.getElementById('tbody');
+  var countEl    = document.getElementById('count');
+  var searchEl   = document.getElementById('search');
+  var sysEl      = document.getElementById('filter-system');
+  var subEl      = document.getElementById('filter-subsystem');
+  var statusEl   = document.getElementById('filter-status');
+  var clearBtn   = document.getElementById('clear-btn');
+
+  var allRows    = [];
+  var sortCol    = '';
+  var sortAsc    = true;
+
+  // subsystem options per system for cascade: system_id -> [{id, name}]
+  var subsBySystem = {};
+
+  // ── Load data ──────────────────────────────────────────────────────────────
+
+  Promise.all([loadDrawings(), loadSystems()]).then(function (results) {
+    var drawings = results[0];
+    var systems  = results[1];
+
+    var sysLabel = {}, subName = {};
+    systems.forEach(function (s) {
+      sysLabel[s.id] = s.label;
+      subName[s.id] = {};
+      subsBySystem[s.id] = [];
+      s.subsystems.forEach(function (sub) {
+        subName[s.id][sub.id] = sub.name;
+        subsBySystem[s.id].push({ id: sub.id, name: sub.name });
+      });
+    });
+
+    allRows = drawings.map(function (d) {
+      return Object.assign({}, d, {
+        system_label:   sysLabel[d.system_id]  || d.system_id,
+        subsystem_name: (subName[d.system_id] && subName[d.system_id][d.subsystem_id]) || d.subsystem_id,
+      });
+    });
+
+    populateFilters();
+    refresh();
+
+  }).catch(function () {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="load-error">' +
+      'Could not load data. Make sure the Flask server is running.<br>' +
+      'Run: <code>python3 server.py</code></div></td></tr>';
+  });
+
+  // ── Populate filter dropdowns ──────────────────────────────────────────────
+
+  function populateFilters() {
+    // System dropdown — unique system labels in order of appearance
+    var seenSys = [];
+    allRows.forEach(function (d) {
+      if (!seenSys.find(function (s) { return s.id === d.system_id; })) {
+        seenSys.push({ id: d.system_id, label: d.system_label });
+      }
+    });
+    seenSys.sort(function (a, b) { return a.label.localeCompare(b.label); });
+    seenSys.forEach(function (s) {
+      var opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.label;
+      sysEl.appendChild(opt);
+    });
+
+    // Status dropdown — unique values
+    var seenStatus = [];
+    allRows.forEach(function (d) {
+      if (d.status && !seenStatus.includes(d.status)) seenStatus.push(d.status);
+    });
+    seenStatus.sort();
+    seenStatus.forEach(function (st) {
+      var opt = document.createElement('option');
+      opt.value = st;
+      opt.textContent = st;
+      statusEl.appendChild(opt);
+    });
+  }
+
+  function refreshSubsystemDropdown() {
+    var sid = sysEl.value;
+    var current = subEl.value;
+    subEl.innerHTML = '<option value="">All subsystems</option>';
+
+    var subs = sid ? (subsBySystem[sid] || []) : allUniqueSubsystems();
+    subs.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    subs.forEach(function (s) {
+      var opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.name;
+      subEl.appendChild(opt);
+    });
+
+    // Restore previous selection if still valid
+    if (current && Array.from(subEl.options).some(function (o) { return o.value === current; })) {
+      subEl.value = current;
+    }
+  }
+
+  function allUniqueSubsystems() {
+    var seen = {}, result = [];
+    allRows.forEach(function (d) {
+      if (!seen[d.subsystem_id]) {
+        seen[d.subsystem_id] = true;
+        result.push({ id: d.subsystem_id, name: d.subsystem_name });
+      }
+    });
+    return result;
+  }
+
+  // ── Filter + sort + render ─────────────────────────────────────────────────
+
+  function refresh() {
+    var rows = filtered();
+    render(sorted(rows));
+    var anyActive = searchEl.value || sysEl.value || subEl.value || statusEl.value;
+    clearBtn.disabled = !anyActive;
+  }
+
+  function filtered() {
+    var q      = searchEl.value.trim().toLowerCase();
+    var sys    = sysEl.value;
+    var sub    = subEl.value;
+    var status = statusEl.value;
+
+    return allRows.filter(function (d) {
+      if (sys    && d.system_id    !== sys)    return false;
+      if (sub    && d.subsystem_id !== sub)    return false;
+      if (status && d.status       !== status) return false;
+      if (q) {
+        var haystack = [d.system_label, d.subsystem_name, d.drawing_number,
+                        d.filename, d.description, d.status];
+        if (!haystack.some(function (v) { return (v || '').toLowerCase().includes(q); }))
+          return false;
+      }
+      return true;
+    });
+  }
+
+  function sorted(rows) {
+    if (!sortCol) return rows;
+    return rows.slice().sort(function (a, b) {
+      var av = (a[sortCol] || '').toLowerCase();
+      var bv = (b[sortCol] || '').toLowerCase();
+      return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+  }
+
+  function render(rows) {
+    countEl.textContent = rows.length + ' drawing' + (rows.length !== 1 ? 's' : '');
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">No drawings match the current filters.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    rows.forEach(function (d) {
+      var tr = document.createElement('tr');
+      var sysHref = 'system.html?system=' + encodeURIComponent(d.system_id);
+      var subHref = 'subsystem.html?system=' + encodeURIComponent(d.system_id) +
+                    '&sub=' + encodeURIComponent(d.subsystem_id);
+      var numCell = d.drawing_number
+        ? (d.link ? '<a href="' + esc(d.link) + '" target="_blank">' + esc(d.drawing_number) + '</a>'
+                  : esc(d.drawing_number))
+        : '—';
+      var fileCell = d.filename
+        ? (d.link ? '<a href="' + esc(d.link) + '" target="_blank">' + esc(d.filename) + '</a>'
+                  : esc(d.filename))
+        : '—';
+      tr.innerHTML =
+        '<td class="sys"><a href="' + sysHref + '">' + esc(d.system_label) + '</a></td>' +
+        '<td><a href="' + subHref + '">' + esc(d.subsystem_name) + '</a></td>' +
+        '<td class="num">' + numCell + '</td>' +
+        '<td>' + fileCell + '</td>' +
+        '<td class="desc">' + esc(d.description) + '</td>' +
+        '<td class="status">' + esc(d.status) + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ── Events ─────────────────────────────────────────────────────────────────
+
+  searchEl.addEventListener('input', refresh);
+  statusEl.addEventListener('change', refresh);
+  subEl.addEventListener('change', refresh);
+
+  sysEl.addEventListener('change', function () {
+    refreshSubsystemDropdown();
+    refresh();
+  });
+
+  clearBtn.addEventListener('click', function () {
+    searchEl.value = '';
+    sysEl.value    = '';
+    statusEl.value = '';
+    refreshSubsystemDropdown();
+    subEl.value    = '';
+    refresh();
+  });
+
+  document.querySelectorAll('thead th').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var col = th.dataset.col;
+      if (sortCol === col) {
+        sortAsc = !sortAsc;
+      } else {
+        sortCol = col;
+        sortAsc = true;
+      }
+      document.querySelectorAll('thead th').forEach(function (t) {
+        t.classList.remove('sorted-asc', 'sorted-desc');
+      });
+      th.classList.add(sortAsc ? 'sorted-asc' : 'sorted-desc');
+      render(sorted(filtered()));
+    });
+  });
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+})();
+</script>
+</body>
+</html>

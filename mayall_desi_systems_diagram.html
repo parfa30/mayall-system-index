@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mayall Observatory &amp; DESI systems</title>
+<style>
+  .mayall-desi-diagram {
+    font-family: Georgia, "Times New Roman", serif;
+    max-width: 1280px;
+    margin: 0 auto;
+    background: #ffffff;
+  }
+  .mayall-desi-diagram .body-font {
+    font-family: -apple-system, "Segoe UI", Calibri, Arial, sans-serif;
+  }
+  .mayall-desi-diagram svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .mdd-title {
+    font-size: 32px;
+    font-weight: 700;
+    fill: #1F2937;
+  }
+  .mdd-subtitle {
+    font-size: 16.5px;
+    fill: #5B6570;
+  }
+  .mdd-node-title {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .mdd-node-sub {
+    font-size: 13px;
+  }
+  .mdd-legend-label {
+    font-size: 15px;
+    fill: #1F2937;
+  }
+  .mdd-group-label {
+    font-size: 14px;
+    font-weight: 700;
+    fill: #5C4419;
+  }
+  .mdd-group-hint {
+    font-size: 11px;
+    fill: #A08558;
+    font-style: italic;
+  }
+  .mdd-support-node {
+    cursor: pointer;
+  }
+  .mdd-node {
+    cursor: pointer;
+  }
+  .mdd-node rect {
+    transition: opacity 0.12s;
+  }
+  .mdd-node:hover rect {
+    opacity: 0.75;
+  }
+</style>
+</head>
+<body>
+
+<style>
+  .site-nav {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 18px 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    font-family: -apple-system, "Segoe UI", Calibri, Arial, sans-serif;
+  }
+  .site-nav a {
+    font-size: 13px;
+    color: #5b6a63;
+    text-decoration: none;
+    padding: 5px 12px;
+    border: 1px solid #d8d3c6;
+    border-radius: 3px;
+    background: #ffffff;
+  }
+  .site-nav a:hover { color: #c96a3d; border-color: #c96a3d; }
+  .site-intro {
+    max-width: 860px;
+    margin: 24px auto 32px;
+    padding: 22px 28px 16px;
+    font-family: -apple-system, "Segoe UI", Calibri, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #3a4a44;
+    background: #f6f4ef;
+    border: 1px solid #d8d3c6;
+    border-radius: 8px;
+  }
+  .intro-heading {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #5b6a63;
+    margin: 0 0 12px;
+  }
+  .site-intro p { margin: 0 0 8px; }
+  .site-intro ul { margin: 0 0 8px; padding-left: 20px; }
+  .site-intro li { margin: 4px 0; }
+  .site-intro a { color: #c96a3d; text-decoration: none; }
+  .site-intro a:hover { text-decoration: underline; }
+</style>
+<nav class="site-nav">
+  <a href="subsystems.html">Subsystems index →</a>
+  <a href="drawings.html">Drawings index →</a>
+</nav>
+
+<div class="mayall-desi-diagram">
+<svg viewBox="0 0 1280 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="mdd-title-el mdd-desc-el">
+  <title id="mdd-title-el">Mayall Observatory and DESI systems diagram</title>
+  <desc id="mdd-desc-el">Focal Plane and Shack are DESI systems; Dome, Telescope, Building, and Mirror Chamber are Mayall systems; DIMM, All Sky Camera, and Weather Station are grouped as supporting systems.</desc>
+
+  <rect x="0" y="0" width="1280" height="760" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="53" y="62" class="mdd-title body-font">Mayall Observatory &amp; DESI systems</text>
+  <text x="53" y="96" class="mdd-subtitle body-font">Click a system to view its subsystems</text>
+
+  <g transform="translate(0, 40)">
+  <!-- Legend -->
+  <g class="body-font">
+    <rect x="908" y="36" width="27" height="21" rx="4" fill="#3B5B84"/>
+    <text x="943" y="51" class="mdd-legend-label">Mayall</text>
+
+    <rect x="1051" y="36" width="27" height="21" rx="4" fill="#C3DAB4" stroke="#8FAE79" stroke-width="0.75"/>
+    <text x="1086" y="51" class="mdd-legend-label">DESI</text>
+
+    <rect x="1163" y="36" width="27" height="21" rx="4" fill="#E8CE9C" stroke="#C9A66B" stroke-width="0.75"/>
+    <text x="1198" y="51" class="mdd-legend-label">Supporting systems</text>
+  </g>
+
+  <!-- Group container for supporting systems -->
+  <rect id="support-bg" x="28.8" y="201" width="244.8" height="240" rx="10"
+        fill="#FBF5E9" stroke="#D3B784" stroke-width="1" stroke-dasharray="6 4" style="cursor:pointer"/>
+  <text x="44.8" y="221" class="mdd-group-label body-font">Supporting systems</text>
+
+  <!-- Connectors (behind nodes) -->
+  <g stroke="#8C8C8C" stroke-width="1.4" fill="none">
+    <!-- Top ring -> Shack -->
+    <polyline points="835.2,159.36 1082.4,159.36 1082.4,260.16"/>
+    <!-- Weather station -> Dome -->
+    <polyline points="249.6,262.5 292.8,262.5 292.8,260.16 388.8,260.16"/>
+    <!-- Building -> Shack -->
+    <polyline points="796.8,528 796.8,542.4"/>
+    <polyline points="796.8,528 1060.8,528 1060.8,294.72"/>
+    <polyline points="1082.4,294.72 1060.8,294.72"/>
+  </g>
+
+  <!-- Dotted pass-through links -->
+  <g stroke="#ADADAD" stroke-width="1.4" fill="none" stroke-dasharray="1 3" stroke-linecap="round">
+    <line x1="482.4" y1="294.72" x2="482.4" y2="542.4"/>
+    <line x1="741.6" y1="193.92" x2="741.6" y2="542.4"/>
+  </g>
+
+  <!-- Building -> Mirror Chamber (dashed) -->
+  <line x1="835.2" y1="576.96" x2="859.2" y2="576.96"
+        stroke="#8C8C8C" stroke-width="1.4" stroke-dasharray="7 5"/>
+
+  <!-- ===================== Nodes ===================== -->
+
+  <!-- Supporting systems (amber) -->
+  <g class="body-font">
+    <g class="mdd-support-node">
+      <rect x="52.8" y="240" width="196.8" height="45" rx="9" fill="#E8CE9C" stroke="#C9A66B" stroke-width="0.75"/>
+      <text x="151.2" y="268" text-anchor="middle" class="mdd-node-title" fill="#5C4419">Weather Station</text>
+    </g>
+    <g class="mdd-support-node">
+      <rect x="52.8" y="310" width="196.8" height="45" rx="9" fill="#E8CE9C" stroke="#C9A66B" stroke-width="0.75"/>
+      <text x="151.2" y="338" text-anchor="middle" class="mdd-node-title" fill="#5C4419">DIMM</text>
+    </g>
+    <g class="mdd-support-node">
+      <rect x="52.8" y="380" width="196.8" height="45" rx="9" fill="#E8CE9C" stroke="#C9A66B" stroke-width="0.75"/>
+      <text x="151.2" y="408" text-anchor="middle" class="mdd-node-title" fill="#5C4419">All Sky Camera</text>
+    </g>
+  </g>
+
+  <!-- DESI (green) -->
+  <g class="body-font">
+    <a href="system.html?system=focal-plane" class="mdd-node">
+      <rect x="648" y="124.8" width="187.2" height="69.1" rx="9" fill="#C3DAB4" stroke="#8FAE79" stroke-width="0.75"/>
+      <text x="741.6" y="153" text-anchor="middle" class="mdd-node-title" fill="#24401B">Focal Plane</text>
+      <text x="741.6" y="174" text-anchor="middle" class="mdd-node-sub" fill="#3E5C34">DESI</text>
+    </a>
+    <a href="system.html?system=shack" class="mdd-node">
+      <rect x="998.4" y="225.6" width="168" height="69.1" rx="9" fill="#C3DAB4" stroke="#8FAE79" stroke-width="0.75"/>
+      <text x="1082.4" y="253.8" text-anchor="middle" class="mdd-node-title" fill="#24401B">Shack</text>
+      <text x="1082.4" y="274.8" text-anchor="middle" class="mdd-node-sub" fill="#3E5C34">DESI</text>
+    </a>
+  </g>
+
+  <!-- Mayall (blue) -->
+  <g class="body-font">
+    <a href="system.html?system=dome" class="mdd-node">
+      <rect x="388.8" y="225.6" width="187.2" height="69.1" rx="9" fill="#3B5B84"/>
+      <text x="482.4" y="253.8" text-anchor="middle" class="mdd-node-title" fill="#FFFFFF">Dome</text>
+      <text x="482.4" y="274.8" text-anchor="middle" class="mdd-node-sub" fill="#D7E1EE">MAYALL</text>
+    </a>
+    <a href="system.html?system=telescope" class="mdd-node">
+      <rect x="648" y="225.6" width="187.2" height="69.1" rx="9" fill="#3B5B84"/>
+      <text x="741.6" y="253.8" text-anchor="middle" class="mdd-node-title" fill="#FFFFFF">Telescope</text>
+      <text x="741.6" y="274.8" text-anchor="middle" class="mdd-node-sub" fill="#D7E1EE">MAYALL</text>
+    </a>
+    <a href="system.html?system=building" class="mdd-node">
+      <rect x="388.8" y="542.4" width="446.4" height="69.1" rx="9" fill="#3B5B84"/>
+      <text x="612" y="570.6" text-anchor="middle" class="mdd-node-title" fill="#FFFFFF">Building</text>
+      <text x="612" y="591.6" text-anchor="middle" class="mdd-node-sub" fill="#D7E1EE">MAYALL</text>
+    </a>
+    <a href="system.html?system=mirror-chamber" class="mdd-node">
+      <rect x="859.2" y="542.4" width="182.4" height="69.1" rx="9" fill="#3B5B84"/>
+      <text x="950.4" y="570.6" text-anchor="middle" class="mdd-node-title" fill="#FFFFFF">Mirror Chamber</text>
+      <text x="950.4" y="591.6" text-anchor="middle" class="mdd-node-sub" fill="#D7E1EE">MAYALL</text>
+    </a>
+  </g>
+
+  </g>
+</svg>
+</div>
+
+<div class="site-intro">
+  <h2 class="intro-heading">Scope and purpose</h2>
+  <p>
+    This site is a central reference for the systems and subsystems of the Mayall 4-meter
+    telescope and the DESI instrument. It provides an easy interface for locating drawings
+    and documentation associated with each subsystem.
+  </p>
+  <p>The site includes:</p>
+  <ul>
+    <li>A breakdown of the Mayall and DESI into a searchable <strong><a href="subsystems.html">subsystem index</a></strong></li>
+    <li>A brief <strong>description</strong> of each subsystem, including relevant software and links to documentation</li>
+    <li>A <strong><a href="drawings.html">drawings index</a></strong> with links to the most current versions in the Vault</li>
+  </ul>
+  <p>
+    Each subsystem has a designated owner. It is the owner's responsibility to verify the
+    completeness and accuracy of the subsystem description and its associated drawing list.
+  </p>
+</div>
+
+<script>
+(function () {
+  var SUPPORT_URL = 'system.html?system=supporting';
+  var bg    = document.getElementById('support-bg');
+  var nodes = Array.from(document.querySelectorAll('.mdd-support-node'));
+  var all   = [bg].concat(nodes);
+
+  function enter() {
+    bg.setAttribute('fill', '#F0E3C0');
+    nodes.forEach(function (n) { n.querySelector('rect').style.opacity = '0.78'; });
+  }
+  function leave() {
+    bg.setAttribute('fill', '#FBF5E9');
+    nodes.forEach(function (n) { n.querySelector('rect').style.opacity = ''; });
+  }
+  function go() { location.href = SUPPORT_URL; }
+
+  all.forEach(function (el) {
+    el.addEventListener('mouseenter', enter);
+    el.addEventListener('mouseleave', leave);
+    el.addEventListener('click',      go);
+  });
+})();
+</script>
+</body>
+</html>

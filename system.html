@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System – Mayall / DESI</title>
+<style>
+:root {
+  --bg:     #f6f4ef;
+  --panel:  #ffffff;
+  --ink:    #1e2a26;
+  --sub:    #5b6a63;
+  --line:   #d8d3c6;
+  --mayall: #8a6d3b;
+  --desi:   #2f6f5e;
+  --plc:    #3a5a8c;
+  --mixed:  #7a4a6a;
+  --accent: #c96a3d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  padding: 28px 18px 80px;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+
+a.back {
+  font-size: 13px;
+  color: var(--sub);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+a.back:hover { color: var(--accent); }
+
+h1 {
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  color: var(--sub);
+  font-size: 13px;
+  margin: 0 0 18px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+button {
+  font-family: inherit;
+  font-size: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 6px 14px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+.save-msg {
+  font-size: 12px;
+  color: var(--sub);
+  font-style: italic;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.save-msg.show { opacity: 1; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 13.5px;
+}
+thead th {
+  background: #eee9df;
+  text-align: left;
+  padding: 9px 13px;
+  font-size: 11px;
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sub);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover td { background: #f9f7f2; }
+td {
+  padding: 9px 13px;
+  vertical-align: top;
+}
+td.name { font-weight: 500; }
+
+.overview-area {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 22px 28px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.overview-area h2 { font-size: 16px; font-weight: 600; margin: 20px 0 8px; }
+.overview-area h2:first-child { margin-top: 0; }
+.overview-area h3 { font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--sub); margin: 18px 0 6px; }
+.overview-area h3:first-child { margin-top: 0; }
+.overview-area p { margin: 0 0 10px; }
+.overview-area a { color: var(--accent); text-decoration: none; }
+.overview-area a:hover { text-decoration: underline; }
+.overview-area ul, .overview-area ol { padding-left: 20px; margin: 0 0 10px; }
+.overview-area li { margin: 4px 0; }
+.overview-area code { font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+  background: #f0ece2; padding: 1px 5px; border-radius: 3px; }
+a.sub-link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--line);
+}
+a.sub-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+td.row-note {
+  color: var(--sub);
+  font-size: 12px;
+  font-style: italic;
+}
+
+td.editable {
+  min-width: 130px;
+  cursor: text;
+}
+td.editable[contenteditable="true"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: #fff9f5;
+}
+td.editable:empty::before {
+  content: attr(data-ph);
+  color: #cac6be;
+  font-style: italic;
+  pointer-events: none;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--sub);
+  font-style: italic;
+}
+
+.load-error {
+  margin-top: 20px;
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--sub);
+  line-height: 1.7;
+}
+.load-error code {
+  display: block;
+  margin: 10px 0;
+  background: #eee9df;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 13px;
+  color: var(--ink);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="mayall_desi_systems_diagram.html">← Systems overview</a>
+
+  <h1 id="page-title">Loading&hellip;</h1>
+  <p class="hint" id="page-hint"></p>
+
+  <div class="toolbar" id="toolbar" style="display:none">
+    <button id="export-btn">Export CSV</button>
+    <span class="save-msg" id="save-msg">Saved</span>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<script src="loader.js"></script>
+<script>
+(function () {
+  var params  = new URLSearchParams(location.search);
+  var id      = params.get('system') || '';
+  var titleEl = document.getElementById('page-title');
+  var hintEl  = document.getElementById('page-hint');
+  var content = document.getElementById('content');
+  var toolbar = document.getElementById('toolbar');
+
+  loadSystems().then(function (systems) {
+    var system = systems.find(function (s) { return s.id === id; });
+
+    if (!system) {
+      titleEl.textContent = 'System not found';
+      var msg = document.createElement('div');
+      msg.className = 'load-error';
+      msg.textContent = 'No system matched "' + id + '". Return to the overview and click a system node.';
+      content.appendChild(msg);
+      return;
+    }
+
+    render(system);
+
+  }).catch(function (err) {
+    titleEl.textContent = 'Could not load data.csv';
+    var box = document.createElement('div');
+    box.className = 'load-error';
+    box.innerHTML =
+      'This page fetches <strong>data.csv</strong> at startup, which requires a local web server ' +
+      '(browsers block file:// fetches for security).<br><br>' +
+      'Run this once in your terminal from the <code style="display:inline;background:none;padding:0;font-size:inherit">system_org</code> folder:' +
+      '<code>python3 -m http.server 8080</code>' +
+      'Then open: <a href="http://localhost:8080/mayall_desi_systems_diagram.html">' +
+      'http://localhost:8080/mayall_desi_systems_diagram.html</a>';
+    content.appendChild(box);
+  });
+
+  function render(system) {
+    document.title = system.label + ' – Mayall / DESI';
+    titleEl.textContent = system.label;
+    hintEl.textContent =
+      'Click the Owner cell to edit — changes are saved directly to data.csv.';
+
+    toolbar.style.display = '';
+
+    // Load system overview if present
+    fetch('content/' + id + '/overview.html').then(function (r) {
+      if (!r.ok) return;
+      return r.text();
+    }).then(function (html) {
+      if (!html) return;
+      var ov = document.createElement('div');
+      ov.className = 'overview-area';
+      ov.innerHTML = html;
+      content.insertBefore(ov, content.firstChild);
+    });
+
+    var table = document.createElement('table');
+    table.innerHTML =
+      '<thead><tr><th>Subsystem</th><th>Owner</th></tr></thead>';
+    var tbody = document.createElement('tbody');
+
+    if (!system.subsystems || system.subsystems.length === 0) {
+      var emptyTr = document.createElement('tr');
+      emptyTr.innerHTML = '<td colspan="2" class="empty-state">No subsystems defined yet for this system.</td>';
+      tbody.appendChild(emptyTr);
+    } else {
+      system.subsystems.forEach(function (sub) {
+        var tr = document.createElement('tr');
+
+        var tdName = document.createElement('td');
+        tdName.className = 'name';
+        var subLink = document.createElement('a');
+        subLink.className = 'sub-link';
+        subLink.href = 'subsystem.html?system=' + encodeURIComponent(id) +
+                       '&sub=' + encodeURIComponent(sub.id);
+        subLink.textContent = sub.name;
+        tdName.appendChild(subLink);
+
+        var tdOwner = ownerCell(sub.owner || '', id, sub.id);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdOwner);
+        tbody.appendChild(tr);
+      });
+    }
+
+    table.appendChild(tbody);
+    content.appendChild(table);
+
+    document.getElementById('export-btn').addEventListener('click', function () {
+      exportCSV(system, id);
+    });
+  }
+
+  var saveTimer;
+  function showSaved(msg) {
+    var el = document.getElementById('save-msg');
+    el.textContent = msg || 'Saved to data.csv';
+    el.classList.add('show');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+  }
+
+  function ownerCell(value, systemId, subsystemId) {
+    var td = document.createElement('td');
+    td.className = 'editable';
+    td.contentEditable = 'true';
+    td.dataset.ph = '—';
+    if (value) td.textContent = value;
+
+    var debounceTimer;
+    td.addEventListener('input', function () {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        fetch('/api/owner/' + encodeURIComponent(systemId) + '/' + encodeURIComponent(subsystemId), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: td.textContent.trim()
+        }).then(function (r) {
+          if (r.ok) showSaved(); else showSaved('Error saving');
+        }).catch(function () { showSaved('Error saving'); });
+      }, 600);
+    });
+    return td;
+  }
+
+  function makeCell(tag, text, className) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text;
+    return el;
+  }
+
+  function exportCSV(system, systemId) {
+    var rows = [['system_id', 'system_label', 'subsystem_id', 'subsystem_name',
+                  'note', 'owner']];
+    var trs = document.querySelectorAll('#content tbody tr');
+    system.subsystems.forEach(function (sub, i) {
+      var tr = trs[i];
+      var cells = tr ? tr.querySelectorAll('td.editable') : [];
+      rows.push([
+        systemId,
+        system.label,
+        sub.id,
+        sub.name,
+        sub.note || '',
+        cells[0] ? cells[0].textContent.trim() : ''
+      ]);
+    });
+    var csv = rows.map(function (r) {
+      return r.map(function (c) {
+        return '"' + String(c).replace(/"/g, '""') + '"';
+      }).join(',');
+    }).join('\n');
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var url  = URL.createObjectURL(blob);
+    var a    = document.createElement('a');
+    a.href     = url;
+    a.download = system.label.replace(/\s+/g, '_') + '_subsystems.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+})();
+</script>
+</body>
+</html>
