@@ -31,7 +31,7 @@ function csvToSystems(text) {
       map[sid].subsystems.push({
         id:    subId,
         name:  subName,
-        note:  get('note'),
+        description: get('description'),
         owner: get('owner'),
       });
     }

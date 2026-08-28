@@ -1,60 +1,67 @@
-system_id,system_label,subsystem_id,subsystem_name,note,owner,drawings_status,software
-telescope,Telescope,mirror,Mirror and optics,,Matt Evatt,,
-telescope,Telescope,drive-system,Telescope Drive System,Telescope Control System ,Bob Stupak,,
-telescope,Telescope,pmtc,PMTC,"Mayall, PMTC and acorn",Chris Stone,,
-telescope,Telescope,4maps,4MAPS,"Mayall, MTC and acorn",Chris Stone,,
-telescope,Telescope,hydraulics,Hydraulics,,Will DiVittorio,,
-telescope,Telescope,main-plc,Main PLC,,Bob Stupak,,
-telescope,Telescope,counterweights,Counterweights,PLC controlled,Matt Evatt,,
-telescope,Telescope,mirror-covers,Mirror covers,PLC controlled,Matt Evatt,,
-telescope,Telescope,e-stop,E-stop,Linked into the PLC,Steve Lane,,
-telescope,Telescope,pointing-camera,Pointing camera,,Steve Lane,,
-telescope,Telescope,cassegrain-ramp,Cassegrain ramp,PLC only,Matt Evatt,,
-telescope,Telescope,fiber-wrap,Fiber wraps and run,,Matt Evatt,,
-telescope,Telescope,fiberview-cameras,Fiberview cameras,In cass cage,Klaus Honscheid,,
-focal-plane,Focal Plane,focalplane-assembly,Focal Plane Assembly,,Klaus Honscheid,,
-focal-plane,Focal Plane,corrector,Corrector,,Connie Rockosi,,
-focal-plane,Focal Plane,hexapod,Hexapod,,Connie Rockosi,,
-focal-plane,Focal Plane,desi-calibration,Calibration system,,Julien Guy,,
-focal-plane,Focal Plane,focalplane-novec,FP cooling,,Pat Jelinsky,,
-focal-plane,Focal Plane,telescope-power,Focal Plane Power,,Bob Stupak,,
-focal-plane,Focal Plane,telescope-networking,Networking,Switches and cabling to top ring,Klaus Honscheid,,
-dome,Dome,shutters,Upper and lower shutters,,Will DiVittorio,,
-dome,Dome,dome-rotation,Dome rotation,PLC/acorn,Will DiVittorio,,
-dome,Dome,slip-rings,Slip rings,,Chris Stone,,
-dome,Dome,dome-cooling,Dome Cooling,,Chris Stone,,
-dome,Dome,louvers,Louvers,,Chris Brownwell,,
-dome,Dome,dome-air,Air circulation fans and exhausts,,Chris Stone,,
-dome,Dome,dome-sensors,Dome Sensors,,Steve Lane,,
-dome,Dome,dome-cranes,Cranes,Manual/PLC/acorn,Matt Evatt,,
-dome,Dome,dome-cameras,Dome cameras,,Steve Lane,,
-dome,Dome,dome-lights,High and low dome lights,,Will DiVittorio,,
-dome,Dome,flat-screen,Flat screen,,Matt Evatt,,
-dome,Dome,windscreen,Windscreen,,N/A,,
-dome,Dome,particle-counter,Particle counter,,Paul Demmer,,
-shack,Shack,spectrographs,Spectrographs,,Pat Jelinsky,,
-shack,Shack,cleanroom-control,Clean room control and system,,Pat Jelinsky,,
-shack,Shack,spectrograph-chillers,Spectrograph Chillers,,Chris Stone,,
-shack,Shack,desi-control,DESI Control System,,Klaus Honscheid,,
-shack,Shack,sky-monitor,Sky brightness monitor,,Paul Martini,,
-building,Building,facility-electricity,Electricity,,Facilities,,
-building,Building,ups,UPS System,,Chris Stone,,
-building,Building,generators,Generators,,Chris Brownewell,,
-building,Building,facility-water,Water and sewage,,Facilities,,
-building,Building,facility-glycol,Facility glycol,,Chris Stone,,
-building,Building,facility-air,Air,,Chris Stone,,
-building,Building,facility-network,Networking,,ITOps,,
-building,Building,facility-computers,Computers,,Eli Vinal,,
-building,Building,elevators,Elevators,,Facilities,,
-building,Building,phones,Phones,,ITOps,,
-building,Building,facility-cameras,Building Cameras,,Eli Vinal,,
-building,Building,visitor-gallery,Visitor Gallery,,CEE,,
-building,Building,facility-lighting,Lighting,,Facilities,,
-building,Building,tel-op-station,Telescope Operator Station,,Eli Vinal,,
-building,Building,ics-station,Instrument Operator Station,,Klaus Honscheid,,
-building,Building,mirror-lift,Mirror lift,,Matt Evatt,,
-mirror-chamber,Building,mirror-chamber,Mirror chamber,,Patrick Dunlop,,
-mirror-chamber,Building,mirror-cranes,G floor cranes,,Patrick Dunlop,,
-supporting,Supporting Systems,weather-station,Weather station systems,"Catwalk, dome sensors, telescope, outside",Paul Demmer,,
-supporting,Supporting Systems,all-sky,All-sky camera,,Steve Lane,,
-supporting,Supporting Systems,dimm,DIMM,,Bob Stupak,,
+system_id,system_label,subsystem_id,subsystem_name,description,owner
+telescope,Telescope,mirror,Mirror and optics,4m monolithic quartz substrate with ~1000Å aluminum coating,Matt Evatt
+telescope ,Telescope,mirror-cell,Mirror Cell,Cell that supports the primary mirror optic,
+telescope,Telescope,drive-system,Telescope Drive System,Telescope Control System and CRIO modules to drive HA and Dec axes,Bob Stupak
+telescope,Telescope,pmtc,PMTC,Primary Mirror Thermal Control,Chris Stone
+telescope,Telescope,4maps,4MAPS,Active mirror support,Chris Stone
+telescope,Telescope,hydraulics,Hydraulics,High-pressure oil system that floats the telescope on hydrostatic bearings,Will DiVittorio
+telescope,Telescope,main-plc,Main PLC,"Controls mirror covers, counterweights, exhaust fans, etc.",Bob Stupak
+telescope,Telescope,counterweights,Counterweights,Control balance of telescope,Matt Evatt
+telescope,Telescope,mirror-covers,Mirror covers,Covers for primary mirror,Matt Evatt
+telescope,Telescope,e-stop,E-stop,Hardwired to turn off power to the telescope in the event of an emergency,Steve Lane
+telescope,Telescope,pointing-camera,Pointing camera,"Used to build pointing models, mounted on telescope",Steve Lane
+telescope,Telescope,cassegrain-ramp,Cassegrain ramp,?,Matt Evatt
+telescope,Telescope,fiber-wrap,Fiber wraps and run,"Carries optical fibers from focal plane to the shack, wrapping around telescope",Matt Evatt
+telescope,Telescope,fiberview-cameras,Fiberview cameras,"In cass cage, images front of focal plane",Klaus Honscheid
+focal-plane,Focal Plane,focalplane-assembly,Focal Plane Assembly,,Klaus Honscheid
+focal-plane,Focal Plane,corrector,Corrector,,Connie Rockosi
+focal-plane,Focal Plane,hexapod,Hexapod,,Connie Rockosi
+focal-plane,Focal Plane,desi-calibration,Calibration system,,Julien Guy
+focal-plane,Focal Plane,focalplane-novec,FP cooling,,Pat Jelinsky
+focal-plane,Focal Plane,telescope-power,Focal Plane Power,,Bob Stupak
+focal-plane,Focal Plane,telescope-networking,Networking,Switches and cabling to top ring,Klaus Honscheid
+dome,Dome,shutters,Upper and lower shutters,PLC controlled,Will DiVittorio
+dome,Dome,dome-rotation,Dome rotation,3 Reliance 3hp motors,Will DiVittorio
+dome,Dome,dome-trucks,Dome Trucks,32 dome trucks with 2 wheels each,Will DiVittorio
+dome,Dome,slip-rings,Slip rings,45 rings that carry power and controls to moving part of dome,Chris Stone
+dome,Dome,dome-cooling,Dome Cooling,Floor coil to improve dome seeing,Chris Stone
+dome,Dome,louvers,Louvers,"Dome louvers, controlled by PLC",Jacob Hilton
+dome,Dome,dome-air,Air circulation fans and exhausts,B-29 fan and two exhaust fans,Chris Stone
+dome,Dome,dome-sensors,Dome Sensors,Environmental sensors in the dome,Steve Lane
+dome,Dome,dome-cranes,Cranes,5T/50T dome crane plus 3 jibs,Matt Evatt
+dome,Dome,dome-cameras,Dome cameras,Web cameras used to monitor the dome,Steve Lane
+dome,Dome,dome-lights,Dome Lights,"High and Low lights, powered through slip rings",Will DiVittorio
+dome,Dome,flat-screen,Flat screen,Calibration screen,Matt Evatt
+dome,Dome,windscreen,Windscreen,No longer used,N/A
+dome,Dome,particle-counter,Particle counter,Measure dust/particulates right outside the dome,Paul Demmer
+dome,Dome,c-floor-station,Telescope Control Station (C-floor),Console for controlling the telescope and dome on the C-floor,Eli Vinal
+dome,Dome,m-floor,Main Floor,Layout for the main floor,Mike Kindschi
+dome,Dome,c-floor ,Console Floor,Layout for the console floor,
+shack,Shack,spectrographs,Spectrographs,,Pat Jelinsky
+shack,Shack,cleanroom-control,Clean room control and system,,Pat Jelinsky
+shack,Shack,spectrograph-chillers,Spectrograph Chillers,,Chris Stone
+shack,Shack,desi-control,DESI Control System,,Klaus Honscheid
+shack,Shack,sky-monitor,Sky brightness monitor,,Paul Martini
+building,Building,facility-electricity,Electricity,,Facilities
+building,Building,ups,UPS System,,Chris Stone
+building,Building,generators,Generators,,Chris Brownewell
+building,Building,facility-water,Water and sewage,,Facilities
+building,Building,facility-glycol,Facility glycol,,Chris Stone
+building,Building,facility-air,Air,,Chris Stone
+building,Building,facility-network,Networking,,ITOps
+building,Building,facility-computers,Computers,,Eli Vinal
+building,Building,virtual-machines,Virtual Machines (VMs),includes acorn,Eli Vinal
+building,Building,elevators,Elevators,,Facilities
+building,Building,phones,Phones,,ITOps
+building,Building,facility-cameras,Building Cameras,,Eli Vinal
+building,Building,visitor-gallery,Visitor Gallery,,CEE
+building,Building,facility-lighting,Lighting,,Facilities
+building,Building,tel-op-station,Observing Associate Station (U-floor),,Eli Vinal
+,,,,,
+building,Building,ics-station,Instrument Operator Station,,Klaus Honscheid
+building,Building,mirror-lift,Mirror lift,,Matt Evatt
+mirror-chamber,Building,mirror-chamber,Mirror chamber,,Patrick Dunlop
+mirror-chamber,Building,mirror-cranes,G floor cranes,,Patrick Dunlop
+supporting,Supporting Systems,weather-station,Weather station systems,"Catwalk, dome sensors, telescope, outside",Paul Demmer
+supporting,Supporting Systems,all-sky,All-sky camera,,Steve Lane
+supporting,Supporting Systems,dimm,DIMM,,Bob Stupak

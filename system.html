@@ -72,15 +72,6 @@ button {
   cursor: pointer;
 }
 button:hover { border-color: var(--accent); color: var(--accent); }
-.save-msg {
-  font-size: 12px;
-  color: var(--sub);
-  font-style: italic;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.save-msg.show { opacity: 1; }
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -144,22 +135,6 @@ td.row-note {
   font-style: italic;
 }
 
-td.editable {
-  min-width: 130px;
-  cursor: text;
-}
-td.editable[contenteditable="true"]:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  background: #fff9f5;
-}
-td.editable:empty::before {
-  content: attr(data-ph);
-  color: #cac6be;
-  font-style: italic;
-  pointer-events: none;
-}
-
 .empty-state {
   text-align: center;
   padding: 48px 20px;
@@ -197,7 +172,6 @@ td.editable:empty::before {
 
   <div class="toolbar" id="toolbar" style="display:none">
     <button id="export-btn">Export CSV</button>
-    <span class="save-msg" id="save-msg">Saved</span>
   </div>
 
   <div id="content"></div>
@@ -244,8 +218,7 @@ td.editable:empty::before {
   function render(system) {
     document.title = system.label + ' – Mayall / DESI';
     titleEl.textContent = system.label;
-    hintEl.textContent =
-      'Click the Owner cell to edit — changes are saved directly to data.csv.';
+    hintEl.textContent = '';
 
     toolbar.style.display = '';
 
@@ -263,7 +236,7 @@ td.editable:empty::before {
 
     var table = document.createElement('table');
     table.innerHTML =
-      '<thead><tr><th>Subsystem</th><th>Owner</th></tr></thead>';
+      '<thead><tr><th>Subsystem</th><th>Description</th><th>Owner</th></tr></thead>';
     var tbody = document.createElement('tbody');
 
     if (!system.subsystems || system.subsystems.length === 0) {
@@ -283,9 +256,15 @@ td.editable:empty::before {
         subLink.textContent = sub.name;
         tdName.appendChild(subLink);
 
-        var tdOwner = ownerCell(sub.owner || '', id, sub.id);
+        var tdDesc = document.createElement('td');
+        tdDesc.className = 'row-note';
+        tdDesc.textContent = sub.description || '';
+
+        var tdOwner = document.createElement('td');
+        tdOwner.textContent = sub.owner || '';
 
         tr.appendChild(tdName);
+        tr.appendChild(tdDesc);
         tr.appendChild(tdOwner);
         tbody.appendChild(tr);
       });
@@ -299,38 +278,6 @@ td.editable:empty::before {
     });
   }
 
-  var saveTimer;
-  function showSaved(msg) {
-    var el = document.getElementById('save-msg');
-    el.textContent = msg || 'Saved to data.csv';
-    el.classList.add('show');
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
-  }
-
-  function ownerCell(value, systemId, subsystemId) {
-    var td = document.createElement('td');
-    td.className = 'editable';
-    td.contentEditable = 'true';
-    td.dataset.ph = '—';
-    if (value) td.textContent = value;
-
-    var debounceTimer;
-    td.addEventListener('input', function () {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(function () {
-        fetch('/api/owner/' + encodeURIComponent(systemId) + '/' + encodeURIComponent(subsystemId), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: td.textContent.trim()
-        }).then(function (r) {
-          if (r.ok) showSaved(); else showSaved('Error saving');
-        }).catch(function () { showSaved('Error saving'); });
-      }, 600);
-    });
-    return td;
-  }
-
   function makeCell(tag, text, className) {
     var el = document.createElement(tag);
     if (className) el.className = className;
@@ -340,18 +287,15 @@ td.editable:empty::before {
 
   function exportCSV(system, systemId) {
     var rows = [['system_id', 'system_label', 'subsystem_id', 'subsystem_name',
-                  'note', 'owner']];
-    var trs = document.querySelectorAll('#content tbody tr');
-    system.subsystems.forEach(function (sub, i) {
-      var tr = trs[i];
-      var cells = tr ? tr.querySelectorAll('td.editable') : [];
+                  'description', 'owner']];
+    system.subsystems.forEach(function (sub) {
       rows.push([
         systemId,
         system.label,
         sub.id,
         sub.name,
-        sub.note || '',
-        cells[0] ? cells[0].textContent.trim() : ''
+        sub.description || '',
+        sub.owner || ''
       ]);
     });
     var csv = rows.map(function (r) {

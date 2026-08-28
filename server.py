@@ -361,12 +361,49 @@ def check_consistency():
     return ok
 
 
+# ── Sync from Google Sheets → local CSV ───────────────────────────────────────
+def sync_from_sheets():
+    """Pull data.csv and drawings.csv from Google Sheets and overwrite local files."""
+    cfg = _sheets_config()
+    sheet_id = cfg.get('spreadsheet_id', '')
+    if not sheet_id:
+        print('ERROR: no spreadsheet_id in sheets_config.json')
+        return False
+
+    gc = _gspread_client()
+    if gc is None:
+        print('ERROR: could not connect to Google Sheets (check google_credentials.json and gspread install)')
+        return False
+
+    ok = True
+    for local_file, tab_key, tab_default in [
+        ('data.csv',     'data_tab',     'data'),
+        ('drawings.csv', 'drawings_tab', 'drawings'),
+    ]:
+        tab  = cfg.get(tab_key, tab_default)
+        text = _sheet_as_csv(sheet_id, tab)
+        if text is None:
+            print(f'  ERROR: could not read tab "{tab}" — {local_file} not updated')
+            ok = False
+            continue
+        path = os.path.join(BASE_DIR, local_file)
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(text)
+        print(f'  synced {local_file} ← Sheets tab "{tab}"')
+
+    return ok
+
+
 # ── Entry point ────────────────────────────────────────────────────────────────
 if __name__ == '__main__':
     import sys
     if '--check' in sys.argv:
         check_consistency()
         sys.exit(0)
+
+    if '--sync' in sys.argv:
+        success = sync_from_sheets()
+        sys.exit(0 if success else 1)
 
     check_consistency()   # always run on startup as a heads-up
     print('  Mayall / DESI systems site')
